@@ -1,12 +1,20 @@
 const express = require('express');
 const cors = require('cors');
 const mysql = require('mysql2');
-const sendConfirmationEmail = require('./sendEmail'); // Email helper
 const axios = require('axios');
+const multer = require("multer");
 const nodemailer = require('nodemailer');
- 
+const XLSX = require("xlsx");
+
+
 const app = express();
+// ⬇️ aumenta el límite a 50mb (puedes subirlo más si tu archivo es gigante)
+app.use(express.json({ limit: "50mb" }));
+
+const upload = multer({ storage: multer.memoryStorage() });
+
 const port = 3001;
+
 
 const corsOptions = {
   origin: true, 
@@ -26,8 +34,8 @@ app.use(express.json());
 // ================= MYSQL =================
 const db = mysql.createPool({
   host: '127.0.0.1',
-  user: 'reportes_user',
-  password: 'SASP1234!',
+  user: 'root',
+  password: '',
   database: 'reportes_ciudadanos',
   port: 3306,
   waitForConnections: true,
@@ -39,7 +47,7 @@ db.query('SELECT 1', (err) => {
   if (err) {
     console.error('❌ Error al probar conexión:', err);
   } else {
-    console.log('✅ Conexión a MySQL funcionando NN');
+    console.log('✅ Conexión a MySQL funcionando');
   }
 });
 
@@ -98,8 +106,7 @@ app.post('/api/send-email', async (req, res) => {
 // ✅ Routes 
 const sendWhatsAppMessage = async (phoneNumber, message) => {
   try {
-   // const token = 'fjr7jmz940ir0ris';
-   // const instanceId = 'instance138764';
+ 
 	  
 	const token = 'f71systu1i2r1bwp';
     const instanceId = 'instance140133';
@@ -152,16 +159,7 @@ app.post('/api/send-whatsapp', async (req, res) => {
     res.status(500).json({ error: 'Error enviando mensaje de WhatsApp' });
   }
 });
-
-
-// enviar correo
-app.get('/api/send', (req, res) => {
-	console.log('Hola, tu endpoint está funcionando correctamente 🚀');
-	const email = 'norbelysnaguanagua21@gmail.com';
-	const folio = 'IN-00079';
-	 sendConfirmationEmail(email, 'Ciudadano', folio);
-  res.json({ message: 'Hola, tu endpoint está funcionando correctamente 🚀',email:email });
-});
+ 
 
 // Obtener tipos de incidente
 app.get('/api/incident-types', (req, res) => {
@@ -280,40 +278,7 @@ app.post('/api/reports', (req, res) => {
             folio,
             id,
             notificaciones
-          });
-         
-         /* if(celular){  
-            const message = buildWhatsAppMessage(folio);
-            console.log(`mensaje linea 239 ${message}`);
-			      await sendWhatsAppMessage(celular, message);  
-          }
-
-          if (email) {
-            console.log(`envio de correo linea 245 ${email}`);
-           transporter.sendMail({
-                from: '"SASP" <systemnane22@gmail.com>',
-                to: email,
-                subject:'Confirmación de reporte ciudadano',
-                html: `
-                <div style="font-family:sans-serif;">
-                  <h2>📌 ¡Tu reporte fue recibido correctamente!</h2>
-                  <p>Hola <strong>${nombre || 'Ciudadano'}</strong>,</p>
-                  <p>Gracias por usar SASP para reportar una incidencia. Este es tu folio de seguimiento:</p>
-                  <p style="font-size:18px; color:#b91c1c;"><strong>${folio}</strong></p>
-                  <p>Puedes consultar el estado de tu reporte en la plataforma.</p>
-                  <br/>
-                  <p style="font-size:13px; color:gray;">Este correo fue generado automáticamente. No respondas a este mensaje.</p>
-                </div>
-              `
-            });
-          }
-
-          res.json({
-            success: true,
-            message: 'Reporte registrado exitosamente',
-            folio,
-            id,
-          });*/
+          });          
         });
       }
     );
@@ -404,6 +369,142 @@ app.post('/api/login', (req, res) => {
     }
   });
 });
+ 
+// Helpers
+const normalizeKey = (s) =>
+  String(s || "")
+    .normalize("NFD")                       // quitar acentos
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");             // dejar solo letras y números (quita espacios, puntos, /, etc.)
+ 
+
+const parseBool = (v) => {
+  if (v === true || v === 1) return true;
+  const s = String(v || "").trim().toLowerCase();
+  return ["x", "si", "sí", "yes", "true", "1", "ok"].includes(s);
+};
+
+const parseNumber = (v) => {
+  if (v === null || v === undefined || v === "") return null;
+  const cleaned = String(v).replace(/[^\d\-.]/g, ""); // borrar letras, m, comas, etc
+  const n = parseFloat(cleaned);
+  return isNaN(n) ? null : n;
+};
+ 
+ // Endpoint
+app.post("/api/upload-file", upload.single("file"), async (req, res) => {
+  let jsonData;
+
+  try {
+    // 1) Obtener datos (Excel o JSON)
+    if (req.file) {
+      const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      jsonData = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: false });
+    } else if (Array.isArray(req.body) && req.body.length > 0) {
+      jsonData = req.body;
+    } else {
+      return res.status(400).json({ error: "No se envió archivo ni JSON válido." });
+    }
+
+    // 2) Normalizar claves
+    const normalizedRows = jsonData.map((row) => {
+      const nr = {};
+      for (const k of Object.keys(row)) {
+        const nk = normalizeKey(k);
+        nr[nk] = row[k];
+      }
+      if (!("CLAVEFOTO" in nr) && "CLAVE" in nr) nr["CLAVEFOTO"] = nr["CLAVE"];
+      return nr;
+    });
+
+    // 3) Validar columnas
+    const required = [
+      "CONSECUTIVO", "FECHA", "CALLE", "COLONIA", "POBLACION",
+      "TIPODEPOSTE", "TIPOLAMPARA", "WATTS", "BUENO", "ROTA", "24HRS",
+      "OBSERVACIONES", "LATITUD", "LONGITUD", "ALTITUD", "CLAVEFOTO"
+    ];
+    const first = normalizedRows[0] || {};
+    const missing = required.filter((r) => !(r in first));
+    if (missing.length > 0) {
+      return res.status(400).json({
+        error: "Faltan columnas en el archivo",
+        faltantes: missing,
+        ejemplo_headers_normalizados: Object.keys(first),
+      });
+    }
+
+    // 4) Generar valores para INSERT
+    const values = normalizedRows.map((nr) => {
+      const consecutivo = parseNumber(nr["CONSECUTIVO"]) || null;
+      const fecha = nr["FECHA"] ? `'${nr["FECHA"]}'` : "null"; // ya viene como string
+      const calle = nr["CALLE"] ? `'${nr["CALLE"]}'` : "null";
+      const colonia = nr["COLONIA"] ? `'${nr["COLONIA"]}'` : "null";
+      const poblacion = nr["POBLACION"] ? `'${nr["POBLACION"]}'` : "null";
+      const tipo_poste = nr["TIPODEPOSTE"] ? `'${nr["TIPODEPOSTE"]}'` : "null";
+      const tipo_lampara = parseNumber(nr["TIPOLAMPARA"]) || null;
+      const watts = parseNumber(nr["WATTS"]) || null;
+      const bueno = parseBool(nr["BUENO"]) ? 1 : 0;
+      const rota = parseBool(nr["ROTA"]) ? 1 : 0;
+      const hrs24 = parseBool(nr["24HRS"]) ? 1 : 0;
+      const observaciones = nr["OBSERVACIONES"] ? `'${nr["OBSERVACIONES"]}'` : "null";
+      const latitud = parseNumber(nr["LATITUD"]) || null;
+      const longitud = parseNumber(nr["LONGITUD"]) || null;
+      const altitud = parseNumber(nr["ALTITUD"]) || null;
+      const clave = nr["CLAVEFOTO"] ? `'${nr["CLAVEFOTO"]}'` : "null";
+
+      return `(${consecutivo}, ${fecha}, ${calle}, ${colonia}, ${poblacion},
+        ${tipo_poste}, ${tipo_lampara}, ${watts}, ${bueno}, ${rota}, ${hrs24},
+        ${observaciones}, ${latitud}, ${longitud}, ${altitud}, ${clave})`;
+    });
+
+    // 5) Insertar en lotes (ej. 500 registros por query)
+    const chunkSize = 500;
+    for (let i = 0; i < values.length; i += chunkSize) {
+      const chunk = values.slice(i, i + chunkSize);
+      const sql = `
+        INSERT INTO luminarias
+        (consecutivo, fecha, calle, colonia, poblacion, tipo_poste, tipo_lampara,
+         watts, bueno, rota, hrs24, observaciones, latitud, longitud, altitud, clave)
+        VALUES ${chunk.join(", ")};
+      `;
+      console.log("👉 Ejecutando batch:", i / chunkSize + 1);
+      await new Promise((resolve, reject) => {
+        db.query(sql, (err) => {
+          if (err) {
+            console.error("❌ Error al insertar batch:", err);
+            reject(err);
+          } else {
+            console.log(`✅ Insert batch con ${chunk.length} filas`);
+            resolve();
+          }
+        });
+      });
+    }
+
+    res.json({ message: `✅ Se insertaron ${values.length} filas` });
+  } catch (err) {
+    console.error("❌ Error upload-file:", err);
+    res.status(500).json({ error: "Error al procesar e insertar los datos" });
+  }
+});
+
+app.get('/api/reports-luminarias',(req,res)=> {  
+    const sql = `
+    SELECT *
+    FROM luminarias r 
+    ORDER BY r.consecutivo ASC
+  `;
+  db.query(sql, (err, results) => {
+    if (err) return res.status(500).json({ error: err });
+    res.json(results);
+  });
+ 
+});
+ 
+
+
 
 // sirve tu frontend compilado
 app.use(express.static(__dirname + "/dist"));

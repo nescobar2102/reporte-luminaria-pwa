@@ -19,7 +19,7 @@ const incidentTypes = [
 
 const ReportButtonAndForm = ({ selectedPosition, direccionTextual, onReporteFinalizado, autoOpen = false }) => {
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState({ id: 3, label: "Luminaria", icon: "💡", codigo: "LM" });
   const [showForm, setShowForm] = useState(false);
 
   // Abrir automáticamente el modal cuando se selecciona una posición
@@ -32,7 +32,7 @@ const ReportButtonAndForm = ({ selectedPosition, direccionTextual, onReporteFina
   }, [selectedPosition, autoOpen]);
 
   const handleIncidentClick = (type) => {
-    setSelected(type);
+    setSelected( { id: 3, label: "Luminaria", icon: "💡", codigo: "LM" });
     setOpen(false);
     setShowForm(true);
   };
@@ -90,7 +90,7 @@ const ReportButtonAndForm = ({ selectedPosition, direccionTextual, onReporteFina
       )}
 
       {/* Formulario de incidente */}
-      {showForm && selected && (
+      
         <IncidentForm
           type={selected}
           latlng={selectedPosition}
@@ -101,7 +101,7 @@ const ReportButtonAndForm = ({ selectedPosition, direccionTextual, onReporteFina
             if (onReporteFinalizado) onReporteFinalizado();
           }}
         />
-      )}
+      
     </>
   );
 };

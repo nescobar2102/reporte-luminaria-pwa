@@ -21,12 +21,18 @@ export default function VistaInicial() {
       </h1>
 
       <div className="flex flex-col md:flex-row gap-6">
+         <button
+          onClick={() => navigate('/reporte-luminaria')}
+          className="bg-orange-500 hover:bg-orange-600 transition px-8 py-4 rounded-2xl text-lg font-semibold shadow-md"
+        >
+          Reportes
+        </button>
         <button
           onClick={() => navigate('/mapa')}
           className="bg-green-500 hover:bg-green-600 transition px-8 py-4 rounded-2xl text-lg font-semibold shadow-md"
         >
           Dar de alta incidencia
-        </button>
+        </button> 
 
         <button
           onClick={() => navigate('/buscar-folio')}

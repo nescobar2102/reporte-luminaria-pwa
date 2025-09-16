@@ -18,6 +18,8 @@ import logo from '../assets/EColor.png';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 
+import * as XLSX from "xlsx";
+
 pdfFonts.vfs;
 window.pdfMake = pdfMake; // 👈 Hacerlo global para que DataTables pueda usarlo
  
@@ -175,7 +177,8 @@ export default function ListadoReportes() {
 
     cargarTabla(data);
   };
-
+ 
+  
   useEffect(() => {
     filtrarYActualizar();
 
@@ -216,9 +219,9 @@ export default function ListadoReportes() {
           <button onClick={() => navigate('/admin')} className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold shadow">🗺 Ver Mapa Administrativo</button>
           <button onClick={() => navigate('/graficas')} className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold shadow">📊 Gráficas</button>
         </div>
-        <button onClick={() => navigate('/')} className="bg-white text-red-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 shadow">⬅ Regresar al Inicio</button>
+        <button onClick={() => navigate('/luminaria')} className="bg-white text-red-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 shadow">⬅ Regresar al Inicio</button>
       </div>
-
+      
       <div className="flex flex-wrap gap-2 mb-4 justify-center">
         <input type="date" value={filtros.desde} onChange={(e) => setFiltros({ ...filtros, desde: e.target.value })} className="text-black p-2 rounded" />
         <input type="date" value={filtros.hasta} onChange={(e) => setFiltros({ ...filtros, hasta: e.target.value })} className="text-black p-2 rounded" />

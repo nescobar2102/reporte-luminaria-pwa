@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import Swal from "sweetalert2";
 import incidentOptions from "../data/incidentOptions";
 
-export default function IncidentForm({ type, onClose, latlng, direccion }) {
+export default function IncidentForm({ onClose, latlng, direccion }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -11,12 +11,10 @@ export default function IncidentForm({ type, onClose, latlng, direccion }) {
   const [opciones, setOpciones] = useState([]);
 
   useEffect(() => {
-    if (type?.codigo && incidentOptions[type.codigo]) {
-      setOpciones(incidentOptions[type.codigo]);
-    } else {
-      setOpciones([]);
-    }
-  }, [type]);
+    
+      setOpciones(incidentOptions["LM"]);
+    
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -89,13 +87,13 @@ export default function IncidentForm({ type, onClose, latlng, direccion }) {
         className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl animate-fade-in border border-gray-200"
       >
         <h2 className="text-2xl font-bold mb-3 text-center text-red-600 flex items-center justify-center gap-2">
-          📌 Reportar {type?.label?.toLowerCase() || "incidente"}
+          📌 Reportar Luminaria
         </h2>
 
         <div className="mb-2">
           <span className="text-sm font-semibold text-gray-600">Tipo de incidente:</span>
           <span className="ml-2 inline-block bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
-            {type.icon} {type.label}
+            💡  Luminaria 
           </span>
         </div>
 

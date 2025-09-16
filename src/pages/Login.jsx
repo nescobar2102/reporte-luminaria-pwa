@@ -22,7 +22,7 @@ export default function Login() {
 
       if (data.success) {
         localStorage.setItem("user", JSON.stringify(data.user));
-        navigate("/reportes");
+        navigate("/luminaria");
       } else {
         setError(data.message || "Credenciales incorrectas");
       }

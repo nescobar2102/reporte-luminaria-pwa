@@ -5,28 +5,52 @@ import VistaInicial from "./pages/VistaInicial";
 import BuscarFolio from "./pages/BuscarFolio";
 import MapView from "./components/MapView";
 import AdminMap from "./components/AdminMap";
+import AdminMapLuminariaView from "./components/AdminMapLuminaria";
 import ListadoReportes from "./pages/ListadoReportes";
+import ListadoLuminaria from "./pages/ListadoLuminaria";
 import Graficas from "./pages/Graficas"; // 👈 NUEVO
 
 // Componente para proteger rutas privadas
 function RutaPrivada({ children }) {
   const isAuth = localStorage.getItem("user");
-  return isAuth ? children : <Navigate to="/login" />;
+  return isAuth ? children : <Navigate to="/luminaria" />;
 }
 
 function App() {
   return (
     <Router>
-      <Routes>
-        {/* ✅ Pantalla pública inicial */}
-        <Route path="/" element={<VistaInicial />} />
-
+      <Routes> 
+        
         {/* ✅ Pantallas públicas */}
-        <Route path="/buscar-folio" element={<BuscarFolio />} />
-        <Route path="/mapa" element={<MapView />} />
+         
         <Route path="/login" element={<Login />} />
 
         {/* ✅ Pantallas protegidas */}
+         <Route
+          path="/luminaria"
+          element={
+            <RutaPrivada>
+              <VistaInicial />
+            </RutaPrivada>
+          }
+        />
+        <Route
+          path="/buscar-folio"
+          element={
+            <RutaPrivada>
+              <BuscarFolio />
+            </RutaPrivada>
+          }
+        />
+        <Route
+          path="/mapa"
+          element={
+            <RutaPrivada>
+              <MapView />
+            </RutaPrivada>
+          }
+        />
+       
         <Route
           path="/reportes"
           element={
@@ -36,10 +60,26 @@ function App() {
           }
         />
         <Route
+          path="/reporte-luminaria"
+          element={
+            <RutaPrivada>
+              <ListadoLuminaria />
+            </RutaPrivada>
+          }
+        />
+        <Route
           path="/admin"
           element={
             <RutaPrivada>
               <AdminMap />
+            </RutaPrivada>
+          }
+        />
+        <Route
+          path="/admin-luminaria"
+          element={
+            <RutaPrivada>
+              <AdminMapLuminariaView />
             </RutaPrivada>
           }
         />
@@ -53,7 +93,7 @@ function App() {
         />
 
         {/* ✅ Redirección por defecto si ruta no existe */}
-        <Route path="*" element={<Navigate to="/" />} />
+        <Route path="*" element={<Navigate to="/login" />} />
       </Routes>
     </Router>
   );
