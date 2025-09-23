@@ -2,15 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { Loader } from "@googlemaps/js-api-loader";
 import { MarkerClusterer } from "@googlemaps/markerclusterer";
 import IncidentForm from "./IncidentForm";
+import { useNavigate } from 'react-router-dom';
 
 const MapView = () => {
   const mapRef = useRef(null);
   const mapInstance = useRef(null);
   const markers = useRef([]);
   const cluster = useRef(null);
+  const navigate = useNavigate();
 
   const [selectedPosition, setSelectedPosition] = useState(null);
   const [direccionTextual, setDireccionTextual] = useState("");
+  const [claveTextual, setClaveTextual] = useState("");
   const [showForm, setShowForm] = useState(false);
 
   const handleMapClickConConfirmacion = async (e, map) => {
@@ -38,6 +41,7 @@ const MapView = () => {
     const geocoder = new google.maps.Geocoder();
     geocoder.geocode({ location: { lat, lng } }, (results, status) => {
       if (status === "OK" && results?.[0]) {
+        console.log("results[0]",results[0])
         setDireccionTextual(results[0].formatted_address);
         setShowForm(true); // abrir modal al dar click en el mapa
       } else {
@@ -47,7 +51,7 @@ const MapView = () => {
   };
 
   const cargarReportes = (map) => {
-    fetch("http://localhost:3001/api/reports-luminarias")
+    fetch("https://sasp-gala.138.201.173.117.nip.io/api/reports-luminarias")
       .then((res) => res.json())
       .then((reportes) => {
         markers.current.forEach((m) => m.setMap(null));
@@ -88,6 +92,8 @@ const MapView = () => {
               lat: parseFloat(reporte.latitud),
               lng: parseFloat(reporte.longitud),
             });
+            console.log("reporte",reporte)
+            setClaveTextual(reporte.clave || "SIN CLAVE")
             setDireccionTextual(reporte.calle || "Dirección no disponible");
             setShowForm(true);
           });
@@ -132,6 +138,7 @@ const MapView = () => {
         <div className="text-center mt-2">🏠 {direccionTextual}</div>
       )}
 
+     <button onClick={() => navigate('/inicio')} className="fixed bottom-28 right-8 z-40 bg-white text-[#0f172a] font-semibold px-5 py-3 rounded-full shadow-lg border hover:bg-gray-100 transition-all flex items-center gap-2">🏠 <span>Inicio</span></button>
       {/* Modal del formulario */}
       {showForm && (
         <IncidentForm
@@ -140,6 +147,7 @@ const MapView = () => {
           onClose={() => {
             setShowForm(false);
           }}
+          clave={claveTextual}
         />
       )}
     </div>

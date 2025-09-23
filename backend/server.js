@@ -186,7 +186,7 @@ app.get('/api/reports', (req, res) => {
 // Registrar nuevo reporte y enviar correo
 app.post('/api/reports', (req, res) => {
   const {
-    tipo_id, nombre, email, celular, descripcion,
+    tipo_id, nombre, email, celular, descripcion,clave,
     ubicacion_textual, latitud, longitud
   } = req.body;
 
@@ -214,13 +214,13 @@ app.post('/api/reports', (req, res) => {
 
     const insertQuery = `
       INSERT INTO reports
-      (tipo_id, nombre, email, celular, descripcion, ubicacion_textual, latitud, longitud, estatus, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pendiente', NOW(), NOW())
+      (tipo_id, nombre, email, celular, descripcion, ubicacion_textual, latitud, longitud, estatus, created_at, updated_at,clave)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pendiente', NOW(), NOW(),?)
     `;
 
     db.query(
       insertQuery,
-      [tipo_id, nombre, email, celular, descripcion, ubicacion_textual, lat, lng],
+      [tipo_id, nombre, email, celular, descripcion, ubicacion_textual, lat, lng,clave],
       (err, result) => {
         if (err) return res.status(500).json({ error: 'Error al registrar el reporte' });
 
@@ -228,8 +228,8 @@ app.post('/api/reports', (req, res) => {
         const folio = `${tipoCodigo}-${String(id).padStart(5, '0')}`;
 
         const updateFolioQuery = 'UPDATE reports SET folio = ? WHERE id = ?';
-       // db.query(updateFolioQuery, [folio, id], (errUpdate) => {
-		 db.query(updateFolioQuery, [folio, id], async (errUpdate) => {
+ 
+		   db.query(updateFolioQuery, [folio, id], async (errUpdate) => {
           if (errUpdate) {
             return res.status(500).json({ error: 'Error al guardar el folio generado' });
           }

@@ -31,7 +31,7 @@ export default function Graficas() {
   const refGraficas = useRef();
 
   useEffect(() => {
-    fetch('https://138.201.173.117.nip.io/api/reports')
+    fetch('https://sasp-gala.138.201.173.117.nip.io/api/reports')
       .then(res => res.json())
       .then(data => setReportes(data));
   }, []);

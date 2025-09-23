@@ -79,6 +79,7 @@ export default function ListadoReportes() {
         },
         { title: 'Folio', data: 'folio' },
         { title: 'Tipo', data: 'tipo_nombre' },
+        { title: 'Clave', data: 'clave' },
         { title: 'Descripción', data: 'descripcion' },
         { title: 'Nombre', data: 'nombre' },
         { title: 'Email', data: 'email' },
@@ -154,7 +155,7 @@ export default function ListadoReportes() {
   };
 
   const filtrarYActualizar = async () => {
-    const res = await fetch('https://138.201.173.117.nip.io/api/reports');
+    const res = await fetch('https://sasp-gala.138.201.173.117.nip.io/api/reports');
     let data = await res.json();
 
     const { desde, hasta, tipo, estatus, cp, descripcion } = filtros;
@@ -199,7 +200,7 @@ export default function ListadoReportes() {
       });
 
       if (resultado.isConfirmed) {
-        await fetch(`https://138.201.173.117.nip.io/api/reports/${id}/resolve`, { method: 'PATCH' });
+        await fetch(`https://sasp-gala.138.201.173.117.nip.io/api/reports/${id}/resolve`, { method: 'PATCH' });
         Swal.fire({ icon: 'success', title: 'Atendido', text: 'El reporte ha sido marcado como atendido', timer: 1500, showConfirmButton: false });
         setTimeout(() => location.reload(), 1500);
       }
@@ -209,7 +210,7 @@ export default function ListadoReportes() {
   return (
     <div className="p-4 min-h-screen bg-gradient-to-b from-[#f8fafc] to-[#e2e8f0] text-gray-800">
       <div className="flex flex-col items-center mb-4 mt-2">
-<img src={logo} alt="Logo Energie" className="w-40 max-w-xs mx-auto mb-3" />
+        <img src={logo} alt="Logo Energie" className="w-40 max-w-xs mx-auto mb-3" />
         <h2 className="text-2xl font-bold text-center text-red-600">📋 Reportes Registrados – SASP</h2>
       </div>
 
@@ -219,7 +220,7 @@ export default function ListadoReportes() {
           <button onClick={() => navigate('/admin')} className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold shadow">🗺 Ver Mapa Administrativo</button>
           <button onClick={() => navigate('/graficas')} className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold shadow">📊 Gráficas</button>
         </div>
-        <button onClick={() => navigate('/luminaria')} className="bg-white text-red-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 shadow">⬅ Regresar al Inicio</button>
+        <button onClick={() => navigate('/inicio')} className="bg-white text-red-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 shadow">⬅ Regresar al Inicio</button>
       </div>
       
       <div className="flex flex-wrap gap-2 mb-4 justify-center">
@@ -231,14 +232,8 @@ export default function ListadoReportes() {
           <option value="Pendiente">Pendientes</option>
         </select>
         <select value={filtros.tipo} onChange={(e) => setFiltros({ ...filtros, tipo: e.target.value, descripcion: '' })} className="text-black p-2 rounded">
-          <option value="todos">Tipos de Incidente</option>
-          <option value="Animal en peligro">Animal en peligro</option>
-          <option value="Fuga de agua">Fuga de agua</option>
-          <option value="Sospecha de delito">Sospecha de delito</option>
-          <option value="Luminaria">Luminaria</option>
-          <option value="Incendio">Incendio</option>
-          <option value="Bache">Bache</option>
-          <option value="Árbol caído">Árbol caído</option>
+          <option value="todos">Tipos de Incidente</option> 
+          <option select value="Luminaria">Luminaria</option> 
         </select>
         {filtros.tipo !== 'todos' && (
           <select value={filtros.descripcion} onChange={(e) => setFiltros({ ...filtros, descripcion: e.target.value })} className="text-black p-2 rounded">

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import Swal from "sweetalert2";
 import incidentOptions from "../data/incidentOptions";
 
-export default function IncidentForm({ onClose, latlng, direccion }) {
+export default function IncidentForm({ onClose, latlng, direccion,clave }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -38,11 +38,12 @@ export default function IncidentForm({ onClose, latlng, direccion }) {
     setSubmitting(true);
 
     try {
-      const res = await fetch("https://138.201.173.117.nip.io/api/reports", {
+      const res = await fetch("https://sasp-gala.138.201.173.117.nip.io/api/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          tipo_id: type.id,
+         clave,
+          tipo_id: 3,
           nombre: name,
           email,
           celular: phone,

@@ -4,6 +4,7 @@ import { Loader } from "@googlemaps/js-api-loader";
 import coloniaPorCP from "../data/coloniaPorCP";
 import incidentOptions from "../data/incidentOptions";
 import logo from "../assets/EColor.png";
+import { useNavigate } from 'react-router-dom';
 
 const colorPalette = [
   "#EF4444", "#F97316", "#EAB308", "#22C55E", "#3B82F6", "#8B5CF6", "#EC4899",
@@ -11,7 +12,8 @@ const colorPalette = [
   "#BE123C", "#7C3AED", "#6366F1", "#0EA5E9", "#06B6D4", "#059669", "#65A30D"
 ];
 
-const getRandomColor = () => colorPalette[Math.floor(Math.random() * colorPalette.length)];
+const getRandomColor = () =>
+  colorPalette[Math.floor(Math.random() * colorPalette.length)];
 
 const colorPorTipo = {
   "Incendio": "#EF4444",
@@ -32,22 +34,25 @@ const AdminMapView = () => {
   const mapRef = useRef(null);
   const [conteoColonias, setConteoColonias] = useState({});
   const [incidentTypes, setIncidentTypes] = useState([]);
-  const [selectedType, setSelectedType] = useState("");
+  const [selectedType, setSelectedType] = useState(3);
   const [selectedDescription, setSelectedDescription] = useState("");
   const [availableDescriptions, setAvailableDescriptions] = useState([]);
   const infoWindows = useRef([]);
   const markers = useRef([]);
   const mapInstance = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    fetch("https://138.201.173.117.nip.io/api/incident-types")
+    fetch("https://sasp-gala.138.201.173.117.nip.io/api/incident-types")
       .then((res) => res.json())
       .then((data) => setIncidentTypes(data));
   }, []);
 
   useEffect(() => {
     if (selectedType) {
-      const found = incidentTypes.find((it) => it.id === parseInt(selectedType));
+      const found = incidentTypes.find(
+        (it) => it.id === parseInt(selectedType)
+      );
       if (found && incidentOptions[found.codigo]) {
         setAvailableDescriptions(incidentOptions[found.codigo]);
       } else {
@@ -60,7 +65,7 @@ const AdminMapView = () => {
   }, [selectedType, incidentTypes]);
 
   const cargarReportes = (map) => {
-    fetch("https://138.201.173.117.nip.io/api/reports")
+    fetch("https://sasp-gala.138.201.173.117.nip.io/api/reports")
       .then((res) => res.json())
       .then((reportes) => {
         const conteo = {};
@@ -70,13 +75,19 @@ const AdminMapView = () => {
         infoWindows.current = [];
 
         const filtrados = reportes.filter((r) => {
-          const tipoOK = !selectedType || r.tipo_id === parseInt(selectedType);
-          const descOK = !selectedDescription || r.descripcion === selectedDescription;
+          const tipoOK =  r.tipo_id === 3;
+          const descOK =
+            !selectedDescription || r.descripcion === selectedDescription;
           return tipoOK && descOK;
         });
 
+        // 👉 Bounds para agrupar puntos
+        const bounds = new window.google.maps.LatLngBounds();
+
         filtrados.forEach((reporte) => {
-          const cp = reporte.cp || (reporte.ubicacion_textual.match(/\b\d{5}\b/) || [])[0];
+          const cp =
+            reporte.cp ||
+            (reporte.ubicacion_textual.match(/\b\d{5}\b/) || [])[0];
           const colonia = coloniaPorCP[cp] || "Sin datos";
           conteo[colonia] = (conteo[colonia] || 0) + 1;
 
@@ -94,11 +105,14 @@ const AdminMapView = () => {
               fillOpacity: 1,
               strokeWeight: 2,
               strokeColor: "#fff",
-              scale: 8, // Ajusta el tamaño si quieres más grande/pequeño
+              scale: 8,
             },
           });
 
           markers.current.push(marker);
+
+          // 👉 Agregar al bounds
+          bounds.extend(marker.getPosition());
 
           const infowindow = new window.google.maps.InfoWindow({
             content: `
@@ -108,12 +122,15 @@ const AdminMapView = () => {
                 <div><strong>📝 Descripción:</strong> ${reporte.descripcion}</div>
                 <div><strong>📍 Dirección:</strong> ${reporte.ubicacion_textual}</div>
                 <div><strong>🏘️ Colonia:</strong> ${colonia}</div>
-                ${reporte.estatus === 'Pendiente' ? `
-                  <div style="text-align: right; margin-top: 10px;">
-                    <button onclick="window.atenderReporte(${reporte.id})" class="swal2-confirm bg-blue-600 text-white hover:bg-blue-700 px-4 py-2 rounded font-semibold">
-                      Atender Reporte
-                    </button>
-                  </div>` : '<div style="margin-top: 10px; color: green; font-weight: bold;">✅ Atendido</div>'}
+                ${
+                  reporte.estatus === "Pendiente"
+                    ? `<div style="text-align: right; margin-top: 10px;">
+                        <button onclick="window.atenderReporte(${reporte.id})" class="swal2-confirm bg-blue-600 text-white hover:bg-blue-700 px-4 py-2 rounded font-semibold">
+                          Atender Reporte
+                        </button>
+                      </div>`
+                    : '<div style="margin-top: 10px; color: green; font-weight: bold;">✅ Atendido</div>'
+                }
               </div>
             `,
           });
@@ -125,50 +142,67 @@ const AdminMapView = () => {
           });
         });
 
+        // 👉 Ajustar mapa
+        if (filtrados.length > 0) {
+          map.fitBounds(bounds);
+
+          // 🔹 Limitar zoom máximo (para no acercar demasiado)
+          const listener = window.google.maps.event.addListener(
+            map,
+            "bounds_changed",
+            () => {
+              if (map.getZoom() > 16) {
+                map.setZoom(16);
+              }
+              window.google.maps.event.removeListener(listener);
+            }
+          );
+        }
+
         setConteoColonias(conteo);
       });
   };
 
   useEffect(() => {
-    const loader = new Loader({ apiKey: "AIzaSyBrpLfzEtYYvcPfQvCaTLL95A5i3e8yZ-U", version: "weekly" });
+    const loader = new Loader({
+      apiKey: "AIzaSyBrpLfzEtYYvcPfQvCaTLL95A5i3e8yZ-U",
+      version: "weekly",
+    });
     loader.load().then(() => {
       const map = new window.google.maps.Map(mapRef.current, {
-        center: { lat: 19.3750, lng: -99.1623 },
+        center: { lat: 19.375, lng: -99.1623 },
         zoom: 13.8,
-        gestureHandling: 'greedy',
+        gestureHandling: "greedy",
       });
 
       mapInstance.current = map;
 
-      
-    // 👉 Pedir ubicación al navegador
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const userLocation = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-          };
-          map.setCenter(userLocation);
+      // 👉 Pedir ubicación al navegador
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const userLocation = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+            };
+            map.setCenter(userLocation);
 
-          // marcador de la ubicación del usuario
-          new window.google.maps.Marker({
-            position: userLocation,
-            map: map,
-            title: "Tu ubicación",
-            icon: {
-              path: window.google.maps.SymbolPath.CIRCLE,
-              fillColor: "#0d6efd",
-              fillOpacity: 1,
-              strokeWeight: 2,
-              strokeColor: "#fff",
-              scale: 10,
-            },
+            new window.google.maps.Marker({
+              position: userLocation,
+              map: map,
+              title: "Tu ubicación",
+              icon: {
+                path: window.google.maps.SymbolPath.CIRCLE,
+                fillColor: "#0d6efd",
+                fillOpacity: 1,
+                strokeWeight: 2,
+                strokeColor: "#fff",
+                scale: 10,
+              },
             });
           },
           (err) => {
             console.warn("No se pudo obtener la ubicación:", err);
-            // 👇 mantiene el defaultCenter
           },
           { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
         );
@@ -197,24 +231,34 @@ const AdminMapView = () => {
       cargarReportes(map);
 
       window.atenderReporte = async (id) => {
-        const Swal = (await import('sweetalert2')).default;
+        const Swal = (await import("sweetalert2")).default;
         const resultado = await Swal.fire({
-          title: '¿Atender reporte?',
-          text: 'Esto marcará el reporte como Atendido',
-          icon: 'warning',
+          title: "¿Atender reporte?",
+          text: "Esto marcará el reporte como Atendido",
+          icon: "warning",
           showCancelButton: true,
-          confirmButtonText: 'Aceptar',
-          cancelButtonText: 'Cancelar',
+          confirmButtonText: "Aceptar",
+          cancelButtonText: "Cancelar",
           customClass: {
-            confirmButton: 'swal2-confirm bg-green-600 text-white hover:bg-green-700 px-4 py-2 rounded font-semibold',
-            cancelButton: 'swal2-cancel bg-red-600 text-white hover:bg-red-700 px-4 py-2 rounded font-semibold',
+            confirmButton:
+              "swal2-confirm bg-green-600 text-white hover:bg-green-700 px-4 py-2 rounded font-semibold",
+            cancelButton:
+              "swal2-cancel bg-red-600 text-white hover:bg-red-700 px-4 py-2 rounded font-semibold",
           },
           buttonsStyling: false,
         });
 
         if (resultado.isConfirmed) {
-          await fetch(`https://138.201.173.117.nip.io/api/reports/${id}/resolve`, { method: 'PATCH' });
-          Swal.fire({ icon: 'success', title: 'Atendido', text: 'El reporte ha sido marcado como Atendido', timer: 1500, showConfirmButton: false });
+          await fetch(`https://sasp-gala.138.201.173.117.nip.io/api/reports/${id}/resolve`, {
+            method: "PATCH",
+          });
+          Swal.fire({
+            icon: "success",
+            title: "Atendido",
+            text: "El reporte ha sido marcado como Atendido",
+            timer: 1500,
+            showConfirmButton: false,
+          });
           setTimeout(() => cargarReportes(mapInstance.current), 1500);
         }
       };
@@ -228,23 +272,41 @@ const AdminMapView = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#f8fafc] to-[#e2e8f0] p-6 text-gray-800">
       <div className="flex justify-center mb-4">
-        <img src={logo} alt="Energie Consultores" className="w-40 mx-auto mb-4" />
+        <img
+          src={logo}
+          alt="Energie Consultores"
+          className="w-40 mx-auto mb-4"
+        />
       </div>
-      <h1 className="text-2xl font-bold mb-6 text-center">Vista Administrativa – Mapa de Incidencias</h1>
+      <h1 className="text-2xl font-bold mb-6 text-center">
+        Vista Administrativa – Mapa de Incidencias
+      </h1>
 
       <div className="flex justify-center gap-4 mb-4">
-        <select className="text-black px-4 py-2 rounded shadow" value={selectedType} onChange={(e) => setSelectedType(e.target.value)}>
+        <select
+          className="text-black px-4 py-2 rounded shadow"
+          value={selectedType}
+          onChange={(e) => setSelectedType(e.target.value)}
+        >
           <option value="">Selecciona Incidencia</option>
           {incidentTypes.map((tipo) => (
-            <option key={tipo.id} value={tipo.id}>{tipo.nombre}</option>
+            <option key={tipo.id} value={tipo.id}>
+              {tipo.nombre}
+            </option>
           ))}
         </select>
 
         {availableDescriptions.length > 0 && (
-          <select className="text-black px-4 py-2 rounded shadow" value={selectedDescription} onChange={(e) => setSelectedDescription(e.target.value)}>
+          <select
+            className="text-black px-4 py-2 rounded shadow"
+            value={selectedDescription}
+            onChange={(e) => setSelectedDescription(e.target.value)}
+          >
             <option value="">Selecciona Tipo de Incidencia</option>
             {availableDescriptions.map((desc, i) => (
-              <option key={i} value={desc}>{desc}</option>
+              <option key={i} value={desc}>
+                {desc}
+              </option>
             ))}
           </select>
         )}
@@ -255,10 +317,15 @@ const AdminMapView = () => {
       </div>
 
       <div className="mt-6 max-w-4xl mx-auto bg-white text-black rounded-xl shadow p-4">
-        <h2 className="text-xl font-semibold mb-2">📊 Conteo de Incidencias por Colonia</h2>
+        <h2 className="text-xl font-semibold mb-2">
+          📊 Conteo de Incidencias por Colonia
+        </h2>
         <ul className="grid grid-cols-2 gap-2 text-sm">
           {Object.entries(conteoColonias).map(([colonia, cantidad]) => (
-            <li key={colonia} className="flex justify-between border-b py-1">
+            <li
+              key={colonia}
+              className="flex justify-between border-b py-1"
+            >
               <span>{colonia}</span>
               <span className="font-bold text-blue-700">{cantidad}</span>
             </li>
@@ -267,8 +334,7 @@ const AdminMapView = () => {
       </div>
 
       <div className="text-center mt-6">
-        <button
-          onClick={() => (window.location.href = "/reportes")}
+        <button onClick={() => navigate('/reportes')} 
           className="bg-white text-[#392A93] font-semibold px-5 py-3 rounded-full shadow-lg border hover:bg-gray-100 transition-all"
         >
           📋 Regresar al Listado

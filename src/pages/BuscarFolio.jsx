@@ -24,7 +24,7 @@ export default function BuscarFolio() {
     setError(null);
 
     try {
-      const res = await fetch(`https://138.201.173.117.nip.io/api/folio/${folio}`);
+      const res = await fetch(`https://sasp-gala.138.201.173.117.nip.io/api/folio/${folio}`);
       const data = await res.json();
 
       if (data.length > 0) {
@@ -145,6 +145,7 @@ export default function BuscarFolio() {
           <p><strong>Latitud:</strong> {resultado.lat}</p>
           <p><strong>Longitud:</strong> {resultado.lng}</p>
           <p><strong>Dirección:</strong> {direccion}</p>
+          <p><strong>Clave Punto:</strong> {resultado.clave}</p>
           <p><strong>Fecha:</strong> {formatearFecha(resultado.fecha)}</p>
         </div>
       ) : (
@@ -154,7 +155,7 @@ export default function BuscarFolio() {
       )}
 
       <button
-        onClick={() => navigate("/")}
+        onClick={() => navigate("/inicio")}
         className="fixed bottom-6 right-6 bg-[#392A93] hover:bg-[#2f2375] text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all"
       >
         ⬅ Volver al inicio

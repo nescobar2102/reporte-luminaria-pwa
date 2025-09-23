@@ -10,9 +10,9 @@ export default function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-
+    console.log("login nuevo")
     try {
-      const res = await fetch("https://138.201.173.117.nip.io/api/login", {
+      const res = await fetch("https://sasp-gala.138.201.173.117.nip.io/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -22,7 +22,7 @@ export default function Login() {
 
       if (data.success) {
         localStorage.setItem("user", JSON.stringify(data.user));
-        navigate("/luminaria");
+        navigate("/inicio");
       } else {
         setError(data.message || "Credenciales incorrectas");
       }
@@ -37,7 +37,7 @@ export default function Login() {
       <div className="flex flex-col items-center gap-6">
         <img
           src={logo}
-          alt="Energie Consultores"
+          alt="Energie Consultores."
           className="w-40 max-w-xs mx-auto"
         />
 
@@ -83,12 +83,6 @@ export default function Login() {
         </form>
       </div>
 
-      <button
-        onClick={() => navigate("/")}
-        className="fixed bottom-6 right-6 bg-white text-[#0f172a] font-semibold px-5 py-2 rounded-full shadow hover:bg-gray-100 transition"
-      >
-        ⬅ Regresar al inicio
-      </button>
     </div>
   );
 }

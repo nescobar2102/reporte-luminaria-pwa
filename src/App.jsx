@@ -8,12 +8,13 @@ import AdminMap from "./components/AdminMap";
 import AdminMapLuminariaView from "./components/AdminMapLuminaria";
 import ListadoReportes from "./pages/ListadoReportes";
 import ListadoLuminaria from "./pages/ListadoLuminaria";
-import Graficas from "./pages/Graficas"; // 👈 NUEVO
+import Graficas from "./pages/Graficas";
+import GraficasLuminarias from "./pages/GraficasLuminaria";
 
 // Componente para proteger rutas privadas
 function RutaPrivada({ children }) {
   const isAuth = localStorage.getItem("user");
-  return isAuth ? children : <Navigate to="/luminaria" />;
+  return isAuth ? children : <Navigate to="/inicio" />;
 }
 
 function App() {
@@ -22,12 +23,12 @@ function App() {
       <Routes> 
         
         {/* ✅ Pantallas públicas */}
-         
+
         <Route path="/login" element={<Login />} />
 
         {/* ✅ Pantallas protegidas */}
          <Route
-          path="/luminaria"
+          path="/inicio"
           element={
             <RutaPrivada>
               <VistaInicial />
@@ -49,8 +50,7 @@ function App() {
               <MapView />
             </RutaPrivada>
           }
-        />
-       
+        />       
         <Route
           path="/reportes"
           element={
@@ -88,6 +88,14 @@ function App() {
           element={
             <RutaPrivada>
               <Graficas />
+            </RutaPrivada>
+          }
+        />
+          <Route
+          path="/graficas-luminaria"
+          element={
+            <RutaPrivada>
+              <GraficasLuminarias />
             </RutaPrivada>
           }
         />
