@@ -51,7 +51,7 @@ const MapView = () => {
   };
 
   const cargarReportes = (map) => {
-    fetch("https://sasp-gala.138.201.173.117.nip.io/api/reports-luminarias")
+    fetch("http://localhost:3001/api/reports-luminarias")
       .then((res) => res.json())
       .then((reportes) => {
         markers.current.forEach((m) => m.setMap(null));
@@ -61,11 +61,11 @@ const MapView = () => {
         if (reportes.length > 0) {
           const primer = reportes[0];
           const centro = {
-            lat: parseFloat(primer.latitud),
-            lng: parseFloat(primer.longitud),
+            lat: parseFloat(19.65392),
+            lng: parseFloat(-96.87172),
           };
           map.setCenter(centro);
-          map.setZoom(14);
+          map.setZoom(16);
         }
 
         reportes.forEach((reporte) => {
@@ -107,7 +107,7 @@ const MapView = () => {
 
   useEffect(() => {
     const loader = new Loader({
-      apiKey: "AIzaSyBrpLfzEtYYvcPfQvCaTLL95A5i3e8yZ-U",
+      apiKey: "AIzaSyA02QzKx-mrcMt9uuqP-49x6k3IhkyD0GU",
       version: "weekly",
     });
 

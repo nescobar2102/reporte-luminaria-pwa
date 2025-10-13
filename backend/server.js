@@ -184,81 +184,48 @@ app.get('/api/reports', (req, res) => {
 });
 
 // Registrar nuevo reporte y enviar correo
-app.post('/api/reports', (req, res) => {
+app.post('/api/reports_nacional', (req, res) => {
   const {
-    tipo_id, nombre, email, celular, descripcion,clave,
-    ubicacion_textual, latitud, longitud
+    id_users, modelo, marca, serial, observacion
   } = req.body;
+ 
 
-  const lat = parseFloat(latitud);
-  const lng = parseFloat(longitud);
-
-  if (!tipo_id || isNaN(lat) || isNaN(lng)) {
-    return res.status(400).json({ error: 'Datos inválidos: tipo_id, latitud o longitud' });
-  }
-
-  if (!email?.trim() && !celular?.trim()) {
-    return res.status(400).json({
-      error: 'Debes ingresar al menos un dato de contacto: correo o celular',
-    });
-  }
-
-  const getCodigoQuery = 'SELECT codigo FROM incident_types WHERE id = ? LIMIT 1';
-  db.query(getCodigoQuery, [tipo_id], (err, resultCodigo) => {
-	  console.log("err",err);
-    if (err || resultCodigo.length === 0) {
-      return res.status(500).json({ error: 'No se pudo obtener el código del tipo de incidente' });
+    if (!id_users || !modelo || !marca || !serial) {
+      return res.status(400).json({ error: 'Datos inválidos: id_users, modelo o marca,serial' });
     }
 
-    const tipoCodigo = resultCodigo[0].codigo;
+    if (!id_users?.trim() && !modelo?.trim() && !marca?.trim() && !serial?.trim()) {
+      return res.status(400).json({
+        error: 'Debes ingresar al menos un dato',
+      });
+    } 
 
     const insertQuery = `
-      INSERT INTO reports
-      (tipo_id, nombre, email, celular, descripcion, ubicacion_textual, latitud, longitud, estatus, created_at, updated_at,clave)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pendiente', NOW(), NOW(),?)
+       INSERT INTO reportes_bien_nacional
+      (id_users, modelo, marca, serial, observacion)
+      VALUES (?, ?, ?, ?, '', 1, NOW() )
     `;
 
     db.query(
       insertQuery,
-      [tipo_id, nombre, email, celular, descripcion, ubicacion_textual, lat, lng,clave],
+      [id_users, modelo, marca, serial],
       (err, result) => {
         if (err) return res.status(500).json({ error: 'Error al registrar el reporte' });
 
-        const id = result.insertId;
-        const folio = `${tipoCodigo}-${String(id).padStart(5, '0')}`;
-
-        const updateFolioQuery = 'UPDATE reports SET folio = ? WHERE id = ?';
- 
-		   db.query(updateFolioQuery, [folio, id], async (errUpdate) => {
-          if (errUpdate) {
-            return res.status(500).json({ error: 'Error al guardar el folio generado' });
-          }
-			 let notificaciones =[];
-          if(celular){  
-            try{
-                const message = buildWhatsAppMessage(folio);
-            console.log(`mensaje linea 239 ${message}`);
-            await sendWhatsAppMessage(celular, message);  
-            notificaciones.push("What enviado")
-            }catch (err){
-           console.error(`error al enviar what ${err.message}`);
-            notificaciones.push("no se envio el What")
-            }          
-          }
-
-          if (email) {
-            try{
-               console.log(`envio de correo linea 245 ${email}`);
+        const id = result.insertId; 
+   
+       try{
+           console.log(`envio de correo linea 219 ${id}`);
            transporter.sendMail({
-                from: '"SASP" <systemnane22@gmail.com>',
+                from: '"SUDEASEG" <systemnane22@gmail.com>',
                 to: email,
-                subject:'Confirmación de reporte ciudadano',
+                subject:'Solicitud de bien nacional',
                 html: `
                 <div style="font-family:sans-serif;">
-                  <h2>📌 ¡Tu reporte fue recibido correctamente!</h2>
-                  <p>Hola <strong>${nombre || 'Ciudadano'}</strong>,</p>
-                  <p>Gracias por usar SASP para reportar una incidencia. Este es tu folio de seguimiento:</p>
-                  <p style="font-size:18px; color:#b91c1c;"><strong>${folio}</strong></p>
+                  <h2>📌 ¡Tu solciitud fue recibido correctamente!</h2>
+                 
+                  <p>Gracias por usar SUDEASEG para solcitar un bien nacional. Este es tu folio de seguimiento:</p>
+                  <p style="font-size:18px; color:#b91c1c;"><strong>${id}</strong></p>
                   <p>Puedes consultar el estado de tu reporte en la plataforma.</p>
                   <br/>
                   <p style="font-size:13px; color:gray;">Este correo fue generado automáticamente. No respondas a este mensaje.</p>
@@ -270,20 +237,17 @@ app.post('/api/reports', (req, res) => {
               console.error("error al enviar el correo", err.message)
               notificaciones.push("no se pudo enviar el correo")
             }           
-          }
-
-          res.json({
-            success: true,
-            message: 'Reporte registrado exitosamente',
-            folio,
-            id,
-            notificaciones
-          });          
-        });
-      }
-    );
-  });
-});
+                
+      });
+        res.json({
+          success: true,
+          message: 'Reporte registrado exitosamente',
+          folio,
+          id,
+          notificaciones
+        });          
+      }); 
+ 
 
 // Buscar por folio
 app.get('/api/folio/:folio', (req, res) => {
@@ -492,9 +456,14 @@ app.post("/api/upload-file", upload.single("file"), async (req, res) => {
 
 app.get('/api/reports-luminarias',(req,res)=> {  
     const sql = `
-    SELECT *
-    FROM luminarias r 
-    ORDER BY r.consecutivo ASC
+    SELECT 
+    r.*,tp.nombre as tipo_poste_nombre,tl.nombre as tipo_lampara_nombre
+      FROM luminarias r
+      LEFT JOIN type_poste tp 
+          ON r.tipo_poste = tp.codigo
+        LEFT JOIN type_lamp tl 
+          ON r.tipo_lampara = tl.codigo
+      ORDER BY r.consecutivo ASC;
   `;
   db.query(sql, (err, results) => {
     if (err) return res.status(500).json({ error: err });

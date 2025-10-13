@@ -67,8 +67,8 @@ export default function ListadoLuminaria() {
         { title: 'Calle', data: 'calle' },
         { title: 'Colonia', data: 'colonia' },
         { title: 'Poblacion', data: 'poblacion' },
-        { title: 'Tipo Poste', data: 'tipo_poste' },
-        { title: 'Tipo Lampara', data: 'tipo_lampara' },
+        { title: 'Tipo Poste', data: 'tipo_poste_nombre' },
+        { title: 'Tipo Lampara', data: 'tipo_lampara_nombre' },
         {
           title: 'Fecha de creación',
           data: 'fecha',
@@ -124,7 +124,7 @@ export default function ListadoLuminaria() {
   };
 
   const filtrarYActualizar = async () => {
-    const res = await fetch('https://sasp-gala.138.201.173.117.nip.io/api/reports-luminarias');
+    const res = await fetch('http://localhost:3001/api/reports-luminarias');
     let data = await res.json();
 
   /*  const { desde, hasta, watts, calle } = filtros;
@@ -153,7 +153,7 @@ const handleFileUpload = async (e) => {
 
     try {
       // ✅ Enviar JSON al backend
-      const res = await fetch("https://sasp-gala.138.201.173.117.nip.io/api/upload-file", {
+      const res = await fetch("http://localhost:3001/api/upload-file", {
         method: "POST", 
         body: formData,
       });
@@ -189,7 +189,7 @@ const handleFileUpload = async (e) => {
       });
 
       if (resultado.isConfirmed) {
-        await fetch(`https://sasp-gala.138.201.173.117.nip.io/api/reports/${id}/resolve`, { method: 'PATCH' });
+        await fetch(`http://localhost:3001/api/reports/${id}/resolve`, { method: 'PATCH' });
         Swal.fire({ icon: 'success', title: 'Atendido', text: 'El reporte ha sido marcado como atendido', timer: 1500, showConfirmButton: false });
         setTimeout(() => location.reload(), 1500);
       }

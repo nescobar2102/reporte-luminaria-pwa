@@ -52,7 +52,7 @@ const AdminMapLuminariaView = () => {
   };
 
   const cargarReportes = (map) => {
-    fetch("https://sasp-gala.138.201.173.117.nip.io/api/reports-luminarias")
+    fetch("http://localhost:3001/api/reports-luminarias")
       .then((res) => res.json())
       .then((reportes) => {
         markers.current.forEach((m) => m.setMap(null));
@@ -108,7 +108,7 @@ const AdminMapLuminariaView = () => {
 
   useEffect(() => {
     const loader = new Loader({
-      apiKey: "AIzaSyBrpLfzEtYYvcPfQvCaTLL95A5i3e8yZ-U",
+      apiKey: "AIzaSyA02QzKx-mrcMt9uuqP-49x6k3IhkyD0GU",
       version: "weekly",
     });
 
