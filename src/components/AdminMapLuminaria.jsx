@@ -111,6 +111,7 @@ const AdminMapLuminariaView = () => {
   };
 
   useEffect(() => {
+    console.log("D0GU")
     const loader = new Loader({
       apiKey: "AIzaSyA02QzKx-mrcMt9uuqP-49x6k3IhkyD0GU",
       version: "weekly",
