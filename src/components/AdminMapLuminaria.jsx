@@ -65,7 +65,11 @@ const AdminMapLuminariaView = () => {
             lat: parseFloat(primer.latitud),
             lng: parseFloat(primer.longitud),
           };
-          map.setCenter(centro);
+           const center = {
+             lat: 19.65618,
+             lng:-96.86231
+            };
+          map.setCenter(center);
           map.setZoom(14);
         }
 
@@ -107,6 +111,7 @@ const AdminMapLuminariaView = () => {
   };
 
   useEffect(() => {
+    console.log("D0GU")
     const loader = new Loader({
       apiKey: "AIzaSyA02QzKx-mrcMt9uuqP-49x6k3IhkyD0GU",
       version: "weekly",
@@ -114,8 +119,8 @@ const AdminMapLuminariaView = () => {
 
     loader.load().then(() => {
       const map = new google.maps.Map(mapRef.current, {
-        center: { lat: 19.4326, lng: -99.1332 },
-        zoom: 12,
+        center: { lat: 19.6546, lng: -96.8732 },
+        zoom: 14,
       });
 
       mapInstance.current = map;

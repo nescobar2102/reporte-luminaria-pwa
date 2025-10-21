@@ -31,7 +31,7 @@ export default function GraficasLuminarias() {
   const refGraficas = useRef();
 
   useEffect(() => {
-    fetch('https://sasp-gala.138.201.173.117.nip.io/api/reports-luminarias')
+    fetch('http://localhost:3001/api/reports-luminarias')
       .then(res => res.json())
       .then(data => setReportes(data));
   }, []);
@@ -78,8 +78,8 @@ export default function GraficasLuminarias() {
     };
   };
 
-  const datosPorTipo = generarDatos(r => r.tipo_lampara, true);
-  const datosPorTipoPoste = generarDatos(r => r.tipo_poste, true);
+  const datosPorTipo = generarDatos(r => r.tipo_lampara_nombre, true);
+  const datosPorTipoPoste = generarDatos(r => r.tipo_poste_nombre, true);
   const datosPorColonia = generarDatos(r => r.colonia, true);
   const datosPorWatts = generarDatos(r => r.watts, true); 
 

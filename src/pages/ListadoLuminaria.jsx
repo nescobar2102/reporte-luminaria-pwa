@@ -48,6 +48,10 @@ export default function ListadoLuminaria() {
   const tableRef = useRef();
   const navigate = useNavigate();
   const [filtros, setFiltros] = useState({ desde: '', hasta: '', tipo: 'todos', estatus: 'todos', calle: '' });
+  const [registroSeleccionado, setRegistroSeleccionado] = useState(null);
+  const [tiposPoste, setTiposPoste] = useState([]);
+  const [tiposLampara, setTiposLampara] = useState([]);
+
 
   const cargarTabla = (data) => {
     const fechaActual = new Date().toISOString().split('T')[0];
@@ -117,6 +121,15 @@ export default function ListadoLuminaria() {
           next: 'Siguiente',
           previous: 'Anterior',
         },
+      },
+	  initComplete: function () {
+        const table = $(tableRef.current).DataTable();
+        $(tableRef.current).on('click', 'tbody td', function () {
+          const rowData = table.row(this).data();
+          if (rowData) {
+            setRegistroSeleccionado(rowData); // Guardamos el registro actual
+          }
+        });
       },
       responsive: true,
       pageLength: 50,
@@ -196,6 +209,23 @@ const handleFileUpload = async (e) => {
     };
   }, [filtros]);
 
+
+  useEffect(() => {
+  const cargarCatalogos = async () => {
+    const [posteRes, lamparaRes] = await Promise.all([
+      fetch('http://localhost:3001/api/type_poste'),
+      fetch('http://localhost:3001/api/type_lamp')
+    ]);
+    const [postes, lamparas] = await Promise.all([
+      posteRes.json(),
+      lamparaRes.json()
+    ]);
+    setTiposPoste(postes);
+    setTiposLampara(lamparas);
+  };
+  cargarCatalogos();
+}, []);
+
   return (
     <div className="p-4 min-h-screen bg-gradient-to-b from-[#f8fafc] to-[#e2e8f0] text-gray-800">
       <div className="flex flex-col items-center mb-4 mt-2">
@@ -239,6 +269,173 @@ const handleFileUpload = async (e) => {
       <div className="bg-white p-4 rounded-xl shadow-lg overflow-x-auto text-black">
         <table ref={tableRef} className="display nowrap stripe hover" style={{ width: '100%' }}></table>
       </div>
+	  
+    {registroSeleccionado && (
+  <div className="fixed inset-0 bg-black bg-opacity-40 backdrop-blur-sm flex items-center justify-center z-50">
+    <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-xl">
+      <h3 className="text-xl font-bold mb-4 text-red-600">✏️ Editar Registro</h3>
+
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          try {
+            const res = await fetch(`http://localhost:3001/api/reports-luminarias-edit/${registroSeleccionado.consecutivo}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(registroSeleccionado),
+            });
+
+            if (!res.ok) throw new Error('Error al actualizar');
+            alert('✅ Registro actualizado');
+            setRegistroSeleccionado(null);
+            filtrarYActualizar();
+          } catch (error) {
+            console.error(error);
+            alert('❌ Error al guardar los cambios');
+          }
+        }}
+      >
+        <div className="grid grid-cols-2 gap-4">
+             <label>
+            Clave:
+            <input
+              type="text"
+              className="w-full border p-2 rounded"
+              value={registroSeleccionado.clave || ''}
+              onChange={(e) =>
+                setRegistroSeleccionado({ ...registroSeleccionado, clave: e.target.value })
+              }
+            />
+          </label>
+          <label>
+            Calle:
+            <input
+              type="text"
+              className="w-full border p-2 rounded"
+              value={registroSeleccionado.calle || ''}
+              onChange={(e) =>
+                setRegistroSeleccionado({ ...registroSeleccionado, calle: e.target.value })
+              }
+            />
+          </label>
+
+          <label>
+            Colonia:
+            <input
+              type="text"
+              className="w-full border p-2 rounded"
+              value={registroSeleccionado.colonia || ''}
+              onChange={(e) =>
+                setRegistroSeleccionado({ ...registroSeleccionado, colonia: e.target.value })
+              }
+            />
+          </label>
+
+           <label>
+            Población:
+            <input
+              type="text"
+              className="w-full border p-2 rounded"
+              value={registroSeleccionado.poblacion || ''}
+              onChange={(e) =>
+                setRegistroSeleccionado({ ...registroSeleccionado, poblacion: e.target.value })
+              }
+            />
+          </label>
+
+          <label>
+            Watts:
+            <input
+              type="number"
+              className="w-full border p-2 rounded"
+              value={registroSeleccionado.watts || ''}
+              onChange={(e) =>
+                setRegistroSeleccionado({ ...registroSeleccionado, watts: e.target.value })
+              }
+            />
+          </label>
+
+          {/* 🔽 Nuevo select Tipo Poste */}
+          <label>
+            Tipo Poste:
+            <select
+              className="w-full border p-2 rounded"
+              value={registroSeleccionado.tipo_poste || ''}
+              onChange={(e) =>
+                setRegistroSeleccionado({ ...registroSeleccionado, tipo_poste: e.target.value })
+              }
+            >
+              <option value="">Seleccione un tipo</option>
+              {tiposPoste.map((tp) => (
+                <option key={tp.codigo} value={tp.codigo}>
+                  {tp.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {/* 🔽 Nuevo select Tipo Lámpara */}
+          <label>
+            Tipo Lámpara:
+            <select
+              className="w-full border p-2 rounded"
+              value={registroSeleccionado.tipo_lampara || ''}
+              onChange={(e) =>
+                setRegistroSeleccionado({ ...registroSeleccionado, tipo_lampara: e.target.value })
+              }
+            >
+              <option value="">Seleccione un tipo</option>
+              {tiposLampara.map((tl) => (
+                <option key={tl.codigo} value={tl.codigo}>
+                  {tl.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Latitud:
+            <input
+              type="text"
+              className="w-full border p-2 rounded"
+              value={registroSeleccionado.latitud || ''}
+              onChange={(e) =>
+                setRegistroSeleccionado({ ...registroSeleccionado, latitud: e.target.value })
+              }
+            />
+          </label>
+          <label>
+            Longitud:
+            <input
+              type="text"
+              className="w-full border p-2 rounded"
+              value={registroSeleccionado.longitud || ''}
+              onChange={(e) =>
+                setRegistroSeleccionado({ ...registroSeleccionado, longitud: e.target.value })
+              }
+            />
+          </label>
+        </div>
+
+        <div className="mt-6 flex justify-end gap-4">
+          <button
+            type="button"
+            onClick={() => setRegistroSeleccionado(null)}
+            className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          >
+            Guardar Cambios
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
+)}
+    </div>
+	
   );
 }

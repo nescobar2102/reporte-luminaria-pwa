@@ -60,12 +60,18 @@ const MapView = () => {
 
         if (reportes.length > 0) {
           const primer = reportes[0];
+          const center = {
+             lat: 19.65618,
+             lng:-96.86231
+            };
           const centro = {
             lat: parseFloat(19.65392),
             lng: parseFloat(-96.87172),
           };
+ 
           map.setCenter(centro);
           map.setZoom(16);
+ 
         }
 
         reportes.forEach((reporte) => {
@@ -106,17 +112,18 @@ const MapView = () => {
   };
 
   useEffect(() => {
+    console.log("49x6k3IhkyD0GU")
     const loader = new Loader({
       apiKey: "AIzaSyA02QzKx-mrcMt9uuqP-49x6k3IhkyD0GU",
       version: "weekly",
     });
-
+ 
     loader.load().then(() => {
       const map = new google.maps.Map(mapRef.current, {
-        center: { lat: 19.4326, lng: -99.1332 },
-        zoom: 12,
+        center: {lat: 19.65618, lng:-96.86231},
+        zoom: 14,
       });
-
+  
       mapInstance.current = map;
       cargarReportes(map);
 

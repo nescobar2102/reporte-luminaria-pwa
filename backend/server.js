@@ -471,7 +471,79 @@ app.get('/api/reports-luminarias',(req,res)=> {
   });
  
 });
- 
+
+
+
+// Obtener tipos de poste
+app.get('/api/type_poste', (req, res) => {
+  db.query('SELECT * FROM type_poste', (err, results) => {
+    if (err) return res.status(500).json({ error: err });
+    res.json(results);
+  });
+});
+
+
+// Obtener tipos de lampara
+app.get('/api/type_lamp', (req, res) => {
+  db.query('SELECT * FROM type_lamp', (err, results) => {
+    if (err) return res.status(500).json({ error: err });
+    res.json(results);
+  });
+});
+
+
+app.put('/api/reports-luminarias-edit/:id', (req, res) => {
+  const { id } = req.params;
+
+  const {
+    calle,
+    colonia,
+    poblacion, 
+    tipo_lampara,
+    tipo_poste,
+    watts,
+    latitud,
+    longitud,
+    clave
+  } = req.body;
+
+  const sql = `
+    UPDATE luminarias
+    SET
+      calle = ?,
+      colonia = ?,
+      poblacion = ?,
+      tipo_lampara = ?,
+      tipo_poste = ?,
+      watts = ?,
+      latitud = ?,
+      longitud = ?,
+      clave = ?
+    WHERE consecutivo = ?
+  `;
+
+  const valores = [
+    calle,
+    colonia,
+    poblacion, 
+    tipo_lampara,
+    tipo_poste,
+    watts,
+    latitud,
+    longitud,
+    clave,
+    id // consecutivo
+  ];
+
+  db.query(sql, valores, (err, result) => {
+    if (err) {
+      console.error("❌ Error al actualizar reporte:", err);
+      return res.status(500).json({ error: "Error al actualizar el reporte" });
+    }
+
+    return res.json({ message: "✅ Reporte actualizado correctamente" });
+  });
+});
 
 
 

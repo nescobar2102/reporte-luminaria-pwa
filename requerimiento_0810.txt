@@ -2,7 +2,7 @@
 
 -El catálogo debe permitir ver tipos de postes (metálico, concreto, etc.) con nombres completos, no solo abreviaturas. catalogo //listo
 -Al abrir el mapa, este debe centrarse automáticamente en el municipio correspondiente. (NAOLINCO)
--Se solicita poder editar directamente la información desde el mapa DE AMDIN(Opcional) o desde la tabla de datos opcion de edicion.
+-Se solicita poder editar directamente la información desde el mapa DE AMDIN(Opcional) o desde la tabla de datos opcion de edicion.//listo
 -El sistema debe permitir subir una nueva luminaria que no existía previamente.(mapa punto nuevo en la opcion de Vista Administrativa – Mapa de Luminarias). la funcio subir csv.
 -Se propone generar gráficas combinadas de cantidad de luminarias por tipo y potencia (vapor, fluorescente compacto, LED, etc.).
 
