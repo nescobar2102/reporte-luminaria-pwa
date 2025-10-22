@@ -4,23 +4,10 @@
 -Al abrir el mapa, este debe centrarse automáticamente en el municipio correspondiente. (NAOLINCO)
 -Se solicita poder editar directamente la información desde el mapa DE AMDIN(Opcional) o desde la tabla de datos opcion de edicion.//listo
 -El sistema debe permitir subir una nueva luminaria que no existía previamente.(mapa punto nuevo en la opcion de Vista Administrativa – Mapa de Luminarias). la funcio subir csv.
--Se propone generar gráficas combinadas de cantidad de luminarias por tipo y potencia (vapor, fluorescente compacto, LED, etc.).
+-Se propone generar gráficas combinadas de cantidad de luminarias por tipo y potencia (vapor, fluorescente compacto, LED, etc.).//listo
+ 
 
-
--- reportes_ciudadanos.incident_types definition
-
-CREATE TABLE `type_poste` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `nombre` varchar(100) NOT NULL,
-  `icono` varchar(100) DEFAULT NULL,
-  `color` varchar(20) DEFAULT NULL,
-  `descripcion` text DEFAULT NULL,
-  `codigo` varchar(10) NOT NULL DEFAULT '',
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-
--- reportes_ciudadanos.incident_types definition
+-- reportes_ciudadanos.type_lamp definition
 
 CREATE TABLE `type_lamp` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -30,7 +17,20 @@ CREATE TABLE `type_lamp` (
   `descripcion` text DEFAULT NULL,
   `codigo` varchar(10) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+
+-- reportes_ciudadanos.type_poste definition
+
+CREATE TABLE `type_poste` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(100) NOT NULL,
+  `icono` varchar(100) DEFAULT NULL,
+  `color` varchar(20) DEFAULT NULL,
+  `descripcion` text DEFAULT NULL,
+  `codigo` varchar(10) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 AIzaSyADOM0EoKi8WzU9K_ncNswvXNr3FqC1xo4
+https://sasp-gala.138.201.173.117.nip.io

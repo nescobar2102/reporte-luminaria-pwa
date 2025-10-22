@@ -117,11 +117,14 @@ const AdminMapView = () => {
           const infowindow = new window.google.maps.InfoWindow({
             content: `
               <div style="max-width: 260px; font-family: 'Segoe UI'; color: #333;">
-                <h3 style="font-size: 16px; margin-bottom: 8px; color: #b91c1c;">🚨 ${reporte.tipo_nombre}</h3>
+                <h3 style="font-size: 16px; margin-bottom: 8px; color: #b91c1c;">💡 ${reporte.tipo_nombre}</h3>
                 <div><strong>👤 Reportado por:</strong> ${reporte.nombre}</div>
                 <div><strong>📝 Descripción:</strong> ${reporte.descripcion}</div>
                 <div><strong>📍 Dirección:</strong> ${reporte.ubicacion_textual}</div>
                 <div><strong>🏘️ Colonia:</strong> ${colonia}</div>
+                <div><strong>🏘️ Clave:</strong> ${reporte.clave}</div>
+                <div><strong>💡 Lampara:</strong> ${reporte.tipo_lampara_nombre}</div>
+                <div><strong>🔆 Poste:</strong> ${reporte.tipo_poste_nombre}</div>
                 ${
                   reporte.estatus === "Pendiente"
                     ? `<div style="text-align: right; margin-top: 10px;">
@@ -165,13 +168,13 @@ const AdminMapView = () => {
 
   useEffect(() => {
     const loader = new Loader({
-      apiKey: "AIzaSyBrpLfzEtYYvcPfQvCaTLL95A5i3e8yZ-U",
+      apiKey: "AIzaSyA02QzKx-mrcMt9uuqP-49x6k3IhkyD0GU",
       version: "weekly",
     });
     loader.load().then(() => {
       const map = new window.google.maps.Map(mapRef.current, {
-        center: { lat: 19.375, lng: -99.1623 },
-        zoom: 13.8,
+        center: {lat: 19.65618, lng:-96.86231},
+        zoom: 14,
         gestureHandling: "greedy",
       });
 

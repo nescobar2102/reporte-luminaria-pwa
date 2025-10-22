@@ -14,6 +14,9 @@ const MapView = () => {
   const [selectedPosition, setSelectedPosition] = useState(null);
   const [direccionTextual, setDireccionTextual] = useState("");
   const [claveTextual, setClaveTextual] = useState("");
+  const [tipo_poste, setPoste] = useState("");
+  const [tipo_lumi, setLumi] = useState("");
+  const [watts, setWatts] = useState("");
   const [showForm, setShowForm] = useState(false);
 
   const handleMapClickConConfirmacion = async (e, map) => {
@@ -51,7 +54,7 @@ const MapView = () => {
   };
 
   const cargarReportes = (map) => {
-    fetch("http://localhost:3001/api/reports-luminarias")
+    fetch("https://sasp-gala.138.201.173.117.nip.io/api/reports-luminarias")
       .then((res) => res.json())
       .then((reportes) => {
         markers.current.forEach((m) => m.setMap(null));
@@ -100,6 +103,9 @@ const MapView = () => {
             });
             console.log("reporte",reporte)
             setClaveTextual(reporte.clave || "SIN CLAVE")
+            setLumi(reporte.tipo_lampara_nombre || "")
+            setPoste(reporte.tipo_poste_nombre || "")
+            setWatts(reporte.watts || "")
             setDireccionTextual(reporte.calle || "Dirección no disponible");
             setShowForm(true);
           });
@@ -155,6 +161,9 @@ const MapView = () => {
             setShowForm(false);
           }}
           clave={claveTextual}
+          tipo_poste={tipo_poste}
+          tipo_lumi={tipo_lumi}
+          watts={watts}
         />
       )}
     </div>

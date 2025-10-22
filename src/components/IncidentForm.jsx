@@ -2,13 +2,14 @@ import { useState, useEffect } from "react";
 import Swal from "sweetalert2";
 import incidentOptions from "../data/incidentOptions";
 
-export default function IncidentForm({ onClose, latlng, direccion,clave }) {
+export default function IncidentForm({ onClose, latlng, direccion,clave,tipo_poste,tipo_lumi,watts }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [opciones, setOpciones] = useState([]);
+
 
   useEffect(() => {
     
@@ -113,7 +114,33 @@ export default function IncidentForm({ onClose, latlng, direccion,clave }) {
             Coordenadas: Lat {latlng.lat.toFixed(5)}, Lng {latlng.lng.toFixed(5)}
           </p>
         )}
-
+        <div className="mb-3">
+          <label className="block text-sm text-gray-600 mb-1">Tipo Luminaria:</label>
+          <input
+            type="text"
+            value={tipo_lumi}
+             readOnly
+             className="w-full p-2 border border-gray-300 rounded bg-gray-100 text-sm text-black"
+          />
+        </div>
+        <div className="mb-3">
+          <label className="block text-sm text-gray-600 mb-1">Tipo de Poste:</label>
+          <input
+            type="text"
+            readOnly
+            value={tipo_poste} 
+            className="w-full p-2 border border-gray-300 rounded bg-gray-100 text-sm text-black"           
+          />
+        </div>
+         <div className="mb-3">
+          <label className="block text-sm text-gray-600 mb-1">Watts:</label>
+          <input
+            type="text"
+            readOnly
+            value={watts} 
+            className="w-full p-2 border border-gray-300 rounded bg-gray-100 text-sm text-black"           
+          />
+        </div>
         <div className="mb-3">
           <label className="block text-sm text-gray-600 mb-1">Nombre completo:</label>
           <input

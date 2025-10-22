@@ -31,7 +31,7 @@ export default function GraficasLuminarias() {
   const refGraficas = useRef();
 
   useEffect(() => {
-    fetch('http://localhost:3001/api/reports-luminarias')
+    fetch('https://sasp-gala.138.201.173.117.nip.io/api/reports-luminarias')
       .then(res => res.json())
       .then(data => setReportes(data));
   }, []);

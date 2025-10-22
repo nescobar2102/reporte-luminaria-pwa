@@ -171,11 +171,20 @@ app.get('/api/incident-types', (req, res) => {
 
 // Obtener todos los reportes
 app.get('/api/reports', (req, res) => {
-  const sql = `
-    SELECT r.*, t.icono AS tipo_icono, t.color AS tipo_color, t.nombre AS tipo_nombre
-    FROM reports r
-    INNER JOIN incident_types t ON r.tipo_id = t.id
-    ORDER BY r.created_at DESC
+  const sql = ` 
+      SELECT  
+          r.*, 
+          rep.*, 
+          tp.nombre AS tipo_poste_nombre,
+          tl.nombre AS tipo_lampara_nombre
+      FROM reports r
+      INNER JOIN luminarias  rep
+          ON r.clave = rep.clave
+      LEFT JOIN type_poste tp 
+          ON rep.tipo_poste = tp.codigo
+      LEFT JOIN type_lamp tl 
+          ON rep.tipo_lampara = tl.codigo
+      ORDER BY r.id ASC; 
   `;
   db.query(sql, (err, results) => {
     if (err) return res.status(500).json({ error: err });
@@ -546,6 +555,66 @@ app.put('/api/reports-luminarias-edit/:id', (req, res) => {
 });
 
 
+
+app.post('/api/reports-luminarias-create', (req, res) => {
+  const {
+    clave,
+    calle,
+    colonia,
+    poblacion,
+    tipo_lampara,
+    tipo_poste,
+    watts,
+    latitud,
+    longitud, 
+  } = req.body;
+
+  // 1️⃣ Obtener el último consecutivo
+  const getLastConsecutivo = `SELECT IFNULL(MAX(consecutivo), 0) + 1 AS nuevoConsecutivo FROM luminarias;`;
+
+  db.query(getLastConsecutivo, (err, result) => {
+    if (err) {
+      console.error('❌ Error al obtener el último consecutivo:', err);
+      return res.status(500).json({ error: 'Error al obtener el consecutivo' });
+    }
+
+    const nuevoConsecutivo = result[0].nuevoConsecutivo;
+
+    // 2️⃣ Insertar el nuevo registro con el consecutivo calculado
+    const insertQuery = `
+      INSERT INTO luminarias 
+      (consecutivo, clave, calle, colonia, poblacion, tipo_lampara, tipo_poste, watts, latitud, longitud, fecha)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,  NOW())
+    `;
+
+    const valores = [
+      nuevoConsecutivo,
+      clave,
+      calle,
+      colonia,
+      poblacion,
+      tipo_lampara,
+      tipo_poste,
+      watts,
+      latitud,
+      longitud
+    ];
+
+    db.query(insertQuery, valores, (err2, result2) => {
+      if (err2) {
+        console.error('❌ Error al insertar luminaria:', err2);
+        return res.status(500).json({ error: 'Error al insertar luminaria' });
+      }
+
+      res.json({
+        message: '✅ Luminaria creada correctamente',
+        consecutivo: nuevoConsecutivo,
+        insertedId: result2.insertId
+      });
+    });
+  });
+});
+ 
 
 // sirve tu frontend compilado
 app.use(express.static(__dirname + "/dist"));

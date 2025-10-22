@@ -137,7 +137,7 @@ export default function ListadoLuminaria() {
   };
 
   const filtrarYActualizar = async () => {
-    const res = await fetch('http://localhost:3001/api/reports-luminarias');
+    const res = await fetch('https://sasp-gala.138.201.173.117.nip.io/api/reports-luminarias');
     let data = await res.json();
 
   /*  const { desde, hasta, watts, calle } = filtros;
@@ -166,7 +166,7 @@ const handleFileUpload = async (e) => {
 
     try {
       // ✅ Enviar JSON al backend
-      const res = await fetch("http://localhost:3001/api/upload-file", {
+      const res = await fetch("https://sasp-gala.138.201.173.117.nip.io/api/upload-file", {
         method: "POST", 
         body: formData,
       });
@@ -202,7 +202,7 @@ const handleFileUpload = async (e) => {
       });
 
       if (resultado.isConfirmed) {
-        await fetch(`http://localhost:3001/api/reports/${id}/resolve`, { method: 'PATCH' });
+        await fetch(`https://sasp-gala.138.201.173.117.nip.io/api/reports/${id}/resolve`, { method: 'PATCH' });
         Swal.fire({ icon: 'success', title: 'Atendido', text: 'El reporte ha sido marcado como atendido', timer: 1500, showConfirmButton: false });
         setTimeout(() => location.reload(), 1500);
       }
@@ -213,8 +213,8 @@ const handleFileUpload = async (e) => {
   useEffect(() => {
   const cargarCatalogos = async () => {
     const [posteRes, lamparaRes] = await Promise.all([
-      fetch('http://localhost:3001/api/type_poste'),
-      fetch('http://localhost:3001/api/type_lamp')
+      fetch('https://sasp-gala.138.201.173.117.nip.io/api/type_poste'),
+      fetch('https://sasp-gala.138.201.173.117.nip.io/api/type_lamp')
     ]);
     const [postes, lamparas] = await Promise.all([
       posteRes.json(),
@@ -279,7 +279,7 @@ const handleFileUpload = async (e) => {
         onSubmit={async (e) => {
           e.preventDefault();
           try {
-            const res = await fetch(`http://localhost:3001/api/reports-luminarias-edit/${registroSeleccionado.consecutivo}`, {
+            const res = await fetch(`https://sasp-gala.138.201.173.117.nip.io/api/reports-luminarias-edit/${registroSeleccionado.consecutivo}`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(registroSeleccionado),
