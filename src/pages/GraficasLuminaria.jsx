@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+ import React, { useEffect, useState, useRef } from 'react';
 import { Pie, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -10,7 +10,6 @@ import {
   BarElement,
 } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
-import coloniaPorCP from '../data/coloniaPorCP';
 import incidentOptions from '../data/incidentOptions';
 import { useNavigate } from 'react-router-dom';
 import html2canvas from 'html2canvas';
@@ -27,6 +26,8 @@ export default function GraficasLuminarias() {
   const [filtroCP, setFiltroCP] = useState('');
   const [tipoSeleccionado, setTipoSeleccionado] = useState('todos');
   const [filtroDescripcion, setFiltroDescripcion] = useState('');
+  const [filtroTipoLampara, setFiltroTipoLampara] = useState('todos');
+  const [filtroTipoPoste, setFiltroTipoPoste] = useState('todos');
   const navigate = useNavigate();
   const refGraficas = useRef();
 
@@ -37,6 +38,8 @@ export default function GraficasLuminarias() {
   }, []);
 
   const tiposUnicos = [...new Set(reportes.map(r => r.tipo_nombre))];
+  const tiposLamparaUnicos = [...new Set(reportes.map(r => r.tipo_lampara_nombre).filter(Boolean))];
+  const tiposPosteUnicos = [...new Set(reportes.map(r => r.tipo_poste_nombre).filter(Boolean))];
   const descripcionesLuminaria = incidentOptions['LM'] || [];
 
   const filtrarReportes = () => {
@@ -48,8 +51,20 @@ export default function GraficasLuminarias() {
       const coincideEstatus = filtroEstatus === 'todos' || r.estatus === filtroEstatus;
       const coincideCP = /^\d{5}$/.test(filtroCP) ? r.ubicacion_textual.includes(filtroCP) : true;
       const coincideTipo = tipoSeleccionado === 'todos' || r.tipo_nombre === tipoSeleccionado;
-      const coincideDescripcion = tipoSeleccionado !== 'Luminaria' || !filtroDescripcion || r.descripcion === filtroDescripcion;
-      return coincideFecha && coincideEstatus && coincideCP && coincideTipo && coincideDescripcion;
+      const coincideDescripcion =
+        tipoSeleccionado !== 'Luminaria' || !filtroDescripcion || r.descripcion === filtroDescripcion;
+      const coincideTipoLampara = filtroTipoLampara === 'todos' || r.tipo_lampara_nombre === filtroTipoLampara;
+      const coincideTipoPoste = filtroTipoPoste === 'todos' || r.tipo_poste_nombre === filtroTipoPoste;
+
+      return (
+        coincideFecha &&
+        coincideEstatus &&
+        coincideCP &&
+        coincideTipo &&
+        coincideDescripcion &&
+        coincideTipoLampara &&
+        coincideTipoPoste
+      );
     });
   };
 
@@ -81,9 +96,7 @@ export default function GraficasLuminarias() {
   const datosPorTipo = generarDatos(r => r.tipo_lampara_nombre, true);
   const datosPorTipoPoste = generarDatos(r => r.tipo_poste_nombre, true);
   const datosPorColonia = generarDatos(r => r.colonia, true);
-  const datosPorWatts = generarDatos(r => r.watts, true); 
-
-  
+  const datosPorWatts = generarDatos(r => r.watts, true);
   const datosPorEstatus = generarDatos(r => r.estatus);
 
   const opcionesConEtiqueta = {
@@ -117,6 +130,17 @@ export default function GraficasLuminarias() {
     pdf.save('graficas-sasp.pdf');
   };
 
+  const limpiarFiltros = () => {
+    setDesde('');
+    setHasta('');
+    setFiltroEstatus('todos');
+    setFiltroCP('');
+    setTipoSeleccionado('todos');
+    setFiltroDescripcion('');
+    setFiltroTipoLampara('todos');
+    setFiltroTipoPoste('todos');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#f8fafc] to-[#e2e8f0] text-gray-800 p-6">
       {/* LOGO ARRIBA */}
@@ -126,9 +150,42 @@ export default function GraficasLuminarias() {
 
       <h2 className="text-2xl font-bold mb-6 text-center">📊 Gráficas Luminarias – SASP</h2>
 
+      {/* FILTROS */}
       <div className="flex flex-col md:flex-row gap-4 justify-center mb-6 flex-wrap">
-        <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} className="text-black p-2 rounded" />
-        <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} className="text-black p-2 rounded" />  
+        <input
+          type="date"
+          value={desde}
+          onChange={(e) => setDesde(e.target.value)}
+          className="text-black p-2 rounded"
+        />
+        <input
+          type="date"
+          value={hasta}
+          onChange={(e) => setHasta(e.target.value)}
+          className="text-black p-2 rounded"
+        />
+
+        <select
+          value={filtroTipoLampara}
+          onChange={(e) => setFiltroTipoLampara(e.target.value)}
+          className="text-black p-2 rounded"
+        >
+          <option value="todos">Todos los tipos de lámpara</option>
+          {tiposLamparaUnicos.map((tipo, i) => (
+            <option key={i} value={tipo}>{tipo}</option>
+          ))}
+        </select>
+
+        <select
+          value={filtroTipoPoste}
+          onChange={(e) => setFiltroTipoPoste(e.target.value)}
+          className="text-black p-2 rounded"
+        >
+          <option value="todos">Todos los tipos de poste</option>
+          {tiposPosteUnicos.map((tipo, i) => (
+            <option key={i} value={tipo}>{tipo}</option>
+          ))}
+        </select>
 
         {tipoSeleccionado === 'Luminaria' && (
           <select
@@ -141,7 +198,7 @@ export default function GraficasLuminarias() {
               <option key={i} value={desc}>{desc}</option>
             ))}
           </select>
-        )} 
+        )}
 
         <button
           onClick={exportarPDF}
@@ -149,33 +206,45 @@ export default function GraficasLuminarias() {
         >
           📄 Exportar PDF
         </button>
+
+        <button
+          onClick={limpiarFiltros}
+          className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded font-semibold shadow"
+        >
+          🧹 Limpiar filtros
+        </button>
       </div>
 
+      {/* GRÁFICAS */}
       <div ref={refGraficas} className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-6xl mx-auto">
         <div className="bg-white rounded-xl shadow p-4">
-          <h3 className="text-black font-bold mb-2">📋 Reportes por tipo lampara</h3>
+          <h3 className="text-black font-bold mb-2">📋 Reportes por tipo lámpara</h3>
           <div className="flex items-center justify-center min-h-[300px]">
             <Bar data={datosPorTipo} options={opcionesConEtiqueta} plugins={[ChartDataLabels]} />
           </div>
         </div>
-         <div className="bg-white rounded-xl shadow p-4">
+
+        <div className="bg-white rounded-xl shadow p-4">
           <h3 className="text-black font-bold mb-2">📋 Reportes por tipo poste</h3>
           <div className="flex items-center justify-center min-h-[300px]">
             <Bar data={datosPorTipoPoste} options={opcionesConEtiqueta} plugins={[ChartDataLabels]} />
           </div>
         </div>
-         <div className="bg-white rounded-xl shadow p-4">
+
+        <div className="bg-white rounded-xl shadow p-4">
           <h3 className="text-black font-bold mb-2">📋 Reportes por Watts</h3>
           <div className="flex items-center justify-center min-h-[300px]">
             <Bar data={datosPorWatts} options={opcionesConEtiqueta} plugins={[ChartDataLabels]} />
           </div>
-        </div>       
+        </div>
+
         <div className="bg-white rounded-xl shadow p-4">
           <h3 className="text-black font-bold mb-2">📍 Reportes por colonia</h3>
           <Pie data={datosPorColonia} options={opcionesConEtiqueta} plugins={[ChartDataLabels]} />
         </div>
       </div>
 
+      {/* BOTÓN VOLVER */}
       <div className="mt-6 flex justify-center">
         <button
           onClick={() => navigate('/reporte-luminaria')}

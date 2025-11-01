@@ -13,7 +13,7 @@ app.use(express.json({ limit: "50mb" }));
 
 const upload = multer({ storage: multer.memoryStorage() });
 
-const port = 3001;
+const port = 3002;
 
 
 const corsOptions = {
@@ -34,9 +34,9 @@ app.use(express.json());
 // ================= MYSQL =================
 const db = mysql.createPool({
   host: '127.0.0.1',
-  user: 'root',
-  password: '',
-  database: 'reportes_ciudadanos',
+  user: 'reportes_luminaria',
+  password: 'SASPLUM1234!',
+  database: 'reportes_luminaria',
   port: 3306,
   waitForConnections: true,
   connectionLimit: 10,
@@ -60,7 +60,7 @@ const transporter = nodemailer.createTransport({
    user: "systemnane22@gmail.com",
     pass: "jpjtjajbstspicnv"
   },
-	tls: {
+  tls: {
     rejectUnauthorized: false
   },
   connectionTimeout: 10000, // 10 segundos
@@ -68,11 +68,11 @@ const transporter = nodemailer.createTransport({
 });
 
  transporter.verify((error, success) => {
-	 if (error) {
-		 console.error("Error de conexión:", error);
-	 } else {
-		 console.log("Servidor listo para enviar correos");
-	 }
+   if (error) {
+     console.error("Error de conexión:", error);
+   } else {
+     console.log("Servidor listo para enviar correos");
+   }
  });
 
 
@@ -81,15 +81,15 @@ app.post('/api/send-email', async (req, res) => {
   const { to, subject, text } = req.body;
 
   try {
-	  
-	  transporter.verify((error, success) => {
-		  if (error) {
-			console.error("Error de conexión:", error);
-		  } else {
-			console.log("Servidor listo para enviar correos");
-		  }
-		});
-	  
+    
+    transporter.verify((error, success) => {
+      if (error) {
+      console.error("Error de conexión:", error);
+      } else {
+      console.log("Servidor listo para enviar correos");
+      }
+    });
+    
     await transporter.sendMail({
       from: '"Mi App" <norbelysnaguanagua21@gmail.com>',
       to,
@@ -107,8 +107,8 @@ app.post('/api/send-email', async (req, res) => {
 const sendWhatsAppMessage = async (phoneNumber, message) => {
   try {
  
-	  
-	const token = 'f71systu1i2r1bwp';
+    
+  const token = 'f71systu1i2r1bwp';
     const instanceId = 'instance140133';
     const url = `https://api.ultramsg.com/${instanceId}/messages/chat`;
 
@@ -151,11 +151,11 @@ app.post('/api/send-whatsapp', async (req, res) => {
 
     const message = buildWhatsAppMessage(folio);
    const result =  await sendWhatsAppMessage(phoneNumber, message);
-	 
+   
 
     res.json({ success: true, result });
   } catch (error) {
-	    console.error("❌ Error en sendWhatsAppMessage:", JSON.stringify(error, null, 2));
+      console.error("❌ Error en sendWhatsAppMessage:", JSON.stringify(error, null, 2));
     res.status(500).json({ error: 'Error enviando mensaje de WhatsApp' });
   }
 });
@@ -169,6 +169,8 @@ app.get('/api/incident-types', (req, res) => {
   });
 });
 
+
+
 // Obtener todos los reportes
 app.get('/api/reports', (req, res) => {
   const sql = ` 
@@ -176,7 +178,7 @@ app.get('/api/reports', (req, res) => {
           r.*, 
           rep.*, 
           tp.nombre AS tipo_poste_nombre,
-          tl.nombre AS tipo_lampara_nombre
+          tl.nombre AS tipo_nombre
       FROM reports r
       INNER JOIN luminarias  rep
           ON r.clave = rep.clave
@@ -191,50 +193,83 @@ app.get('/api/reports', (req, res) => {
     res.json(results);
   });
 });
-
-// Registrar nuevo reporte y enviar correo
-app.post('/api/reports_nacional', (req, res) => {
-  const {
-    id_users, modelo, marca, serial, observacion
-  } = req.body;
  
+// Registrar nuevo reporte y enviar correo
+app.post('/api/reports', (req, res) => {
+  const {
+    tipo_id, nombre, email, celular, descripcion,clave,
+    ubicacion_textual, latitud, longitud
+  } = req.body;
 
-    if (!id_users || !modelo || !marca || !serial) {
-      return res.status(400).json({ error: 'Datos inválidos: id_users, modelo o marca,serial' });
+  const lat = parseFloat(latitud);
+  const lng = parseFloat(longitud);
+
+  if (!tipo_id || isNaN(lat) || isNaN(lng)) {
+    return res.status(400).json({ error: 'Datos inválidos: tipo_id, latitud o longitud' });
+  }
+
+  if (!email?.trim() && !celular?.trim()) {
+    return res.status(400).json({
+      error: 'Debes ingresar al menos un dato de contacto: correo o celular',
+    });
+  }
+
+  const getCodigoQuery = 'SELECT codigo FROM incident_types WHERE id = ? LIMIT 1';
+  db.query(getCodigoQuery, [tipo_id], (err, resultCodigo) => {
+    console.log("err",err);
+    if (err || resultCodigo.length === 0) {
+      return res.status(500).json({ error: 'No se pudo obtener el código del tipo de incidente' });
     }
 
-    if (!id_users?.trim() && !modelo?.trim() && !marca?.trim() && !serial?.trim()) {
-      return res.status(400).json({
-        error: 'Debes ingresar al menos un dato',
-      });
-    } 
+    const tipoCodigo = resultCodigo[0].codigo;
 
     const insertQuery = `
-       INSERT INTO reportes_bien_nacional
-      (id_users, modelo, marca, serial, observacion)
-      VALUES (?, ?, ?, ?, '', 1, NOW() )
+      INSERT INTO reports
+      (tipo_id, nombre, email, celular, descripcion, ubicacion_textual, latitud, longitud, estatus, created_at, updated_at,clave)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pendiente', NOW(), NOW(),?)
     `;
 
     db.query(
       insertQuery,
-      [id_users, modelo, marca, serial],
+      [tipo_id, nombre, email, celular, descripcion, ubicacion_textual, lat, lng,clave],
       (err, result) => {
         if (err) return res.status(500).json({ error: 'Error al registrar el reporte' });
 
-        const id = result.insertId; 
-   
-       try{
-           console.log(`envio de correo linea 219 ${id}`);
+        const id = result.insertId;
+        const folio = `${tipoCodigo}-${String(id).padStart(5, '0')}`;
+
+        const updateFolioQuery = 'UPDATE reports SET folio = ? WHERE id = ?';
+ 
+       db.query(updateFolioQuery, [folio, id], async (errUpdate) => {
+          if (errUpdate) {
+            return res.status(500).json({ error: 'Error al guardar el folio generado' });
+          }
+       let notificaciones =[];
+          if(celular){  
+            try{
+                const message = buildWhatsAppMessage(folio);
+            console.log(`mensaje linea 239 ${message}`);
+            await sendWhatsAppMessage(celular, message);  
+            notificaciones.push("What enviado")
+            }catch (err){
+           console.error(`error al enviar what ${err.message}`);
+            notificaciones.push("no se envio el What")
+            }          
+          }
+
+          if (email) {
+            try{
+               console.log(`envio de correo linea 245 ${email}`);
            transporter.sendMail({
-                from: '"SUDEASEG" <systemnane22@gmail.com>',
+                from: '"SASP" <systemnane22@gmail.com>',
                 to: email,
-                subject:'Solicitud de bien nacional',
+                subject:'Confirmación de reporte ciudadano',
                 html: `
                 <div style="font-family:sans-serif;">
-                  <h2>📌 ¡Tu solciitud fue recibido correctamente!</h2>
-                 
-                  <p>Gracias por usar SUDEASEG para solcitar un bien nacional. Este es tu folio de seguimiento:</p>
-                  <p style="font-size:18px; color:#b91c1c;"><strong>${id}</strong></p>
+                  <h2>📌 ¡Tu reporte fue recibido correctamente!</h2>
+                  <p>Hola <strong>${nombre || 'Ciudadano'}</strong>,</p>
+                  <p>Gracias por usar SASP para reportar una incidencia. Este es tu folio de seguimiento:</p>
+                  <p style="font-size:18px; color:#b91c1c;"><strong>${folio}</strong></p>
                   <p>Puedes consultar el estado de tu reporte en la plataforma.</p>
                   <br/>
                   <p style="font-size:13px; color:gray;">Este correo fue generado automáticamente. No respondas a este mensaje.</p>
@@ -246,32 +281,34 @@ app.post('/api/reports_nacional', (req, res) => {
               console.error("error al enviar el correo", err.message)
               notificaciones.push("no se pudo enviar el correo")
             }           
-                
-      });
-        res.json({
-          success: true,
-          message: 'Reporte registrado exitosamente',
-          folio,
-          id,
-          notificaciones
-        });          
-      }); 
- 
+          }
 
+          res.json({
+            success: true,
+            message: 'Reporte registrado exitosamente',
+            folio,
+            id,
+            notificaciones
+          });          
+        });
+      }
+    );
+  });
+});
 // Buscar por folio
 app.get('/api/folio/:folio', (req, res) => {
   let folio = req.params.folio?.trim().toUpperCase();
 
-	// Validar y normalizar
-	const match = folio.match(/^([A-Z]{2})-?(\d{5})$/);
-	if (!match) {
-	  return res.status(400).json({ error: 'Formato de folio inválido SASP' });
-	}
+  // Validar y normalizar
+  const match = folio.match(/^([A-Z]{2})-?(\d{5})$/);
+  if (!match) {
+    return res.status(400).json({ error: 'Formato de folio inválido SASP' });
+  }
 
-	// Si ya tiene guion lo deja igual, si no, lo agrega
-	if (!folio.includes('-')) {
-	  folio = `${match[1]}-${match[2]}`;
-	}
+  // Si ya tiene guion lo deja igual, si no, lo agrega
+  if (!folio.includes('-')) {
+    folio = `${match[1]}-${match[2]}`;
+  }
 
   const sql = `
     SELECT 
